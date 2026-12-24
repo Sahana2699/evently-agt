@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+/**
+ * Evently design tokens.
+ *
+ * Ported from the click-through prototype (documents/EVENTLY HTML MOCK UP.html).
+ * The palette is a warm "material neumorphism": soft clay surfaces lit from the
+ * top-left, so every raised element pairs a warm shadow with a near-white
+ * highlight, and every pressed element inverts that pair.
+ *
+ * Contrast: the prototype's muted tones fail WCAG AA on the surface colour
+ * (--mut-soft is 3.2:1, --ac is 3.4:1, and white on --ac is 4.1:1). The
+ * decorative values are kept for fills, dots and swatches, where contrast
+ * rules don't apply; text and button backgrounds use the -strong variants,
+ * which clear 4.5:1. Never set text in --mut-soft or --ac.
+ */
+:root {
+  /* surfaces */
+  --sf: #efe9e2;
+  --bg: #e6dfd6;
+
+  /* elevation: three shadow/highlight pairs, tightest to softest */
+  --shd: #d9d1c7;
+  --shl: #fffdfa;
+  --shd2: #d6cec4;
+  --shl2: #fffdf9;
+  --shd3: #cfc7bd;
+  --shl3: #fdf8f2;
+
+  /* accents — decorative */
+  --ac: #b4685f;        /* clay: gauge fill, dots, swatches, over-budget state */
+  --ac2: #7c8c6f;       /* sage: under-budget state */
+
+  /* accents — text & button backgrounds (AA on --sf and against white) */
+  --ac-strong: #9a5149; /* 4.8:1 on --sf; white on it is 5.8:1 */
+  --ac2-strong: #55643f; /* sage, darkened for text */
+
+  /* text */
+  --tx: #3a342f;        /* 10.6:1 — headings and primary copy */
+  --tx2: #6b625a;       /* 5.0:1 — secondary copy */
+  --mut: #6f665e;       /* 4.7:1 — the smallest text we set, kickers included */
+  --mut-soft: #8a8078;  /* 3.2:1 — decoration only, never text */
+
+  /* image placeholder hatching */
+  --ph1: #e3dbd1;
+  --ph2: #ebe4db;
+
+  --radius-pill: 26px;
+}
+
+@theme inline {
+  --color-surface: var(--sf);
+  --color-canvas: var(--bg);
+  --color-accent: var(--ac);
+  --color-accent-strong: var(--ac-strong);
+  --color-sage: var(--ac2);
+  --color-sage-strong: var(--ac2-strong);
+  --color-ink: var(--tx);
+  --color-ink-2: var(--tx2);
+  --color-muted: var(--mut);
+  --color-muted-soft: var(--mut-soft);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+/**
+ * Headings use Instrument Serif's italic cut only — that slanted serif against
+ * the geometric sans is the design's signature. Only the italic face is loaded,
+ * so the style is declared here rather than repeated at every call site.
+ */
+.font-serif {
+  font-style: italic;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/**
+ * Neumorphic elevation.
+ *
+ * Utilities rather than per-component box-shadows: the light source has to stay
+ * consistent across every surface or the whole illusion collapses. `nm-*-2` and
+ * `nm-*-3` step up in blur and contrast for cards and page-level containers.
+ */
+@utility nm-1 { box-shadow: 5px 5px 11px var(--shd), -5px -5px 11px var(--shl); }
+@utility nm-sm { box-shadow: 4px 4px 9px var(--shd), -4px -4px 9px var(--shl); }
+@utility nm-xs { box-shadow: 3px 3px 7px var(--shd), -3px -3px 7px var(--shl); }
+@utility nm-2 { box-shadow: 6px 6px 14px var(--shd2), -6px -6px 14px var(--shl2); }
+@utility nm-3 { box-shadow: 7px 7px 16px var(--shd2), -7px -7px 16px var(--shl2); }
+@utility nm-4 { box-shadow: 9px 9px 22px var(--shd3), -9px -9px 22px var(--shl3); }
+
+@utility nm-in { box-shadow: inset 5px 5px 11px var(--shd), inset -5px -5px 11px var(--shl); }
+@utility nm-in-sm { box-shadow: inset 4px 4px 9px var(--shd), inset -4px -4px 9px var(--shl); }
+@utility nm-in-xs { box-shadow: inset 3px 3px 6px var(--shd), inset -3px -3px 6px var(--shl); }
+
+/** Hatched stand-in for a venue photo that hasn't been uploaded yet. */
+@utility nm-placeholder {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ph1) 0 9px,
+    var(--ph2) 9px 18px
+  );
+  box-shadow: inset 3px 3px 7px var(--shd);
+}
+
+/**
+ * Keyboard focus has to survive on a surface with no borders. A solid ring in
+ * the strong accent reads clearly against every elevation in the system.
+ */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ac-strong);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/** Respect a user's reduced-motion preference across every transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/**
+ * Motion.
+ *
+ * Kept small and physical, in keeping with the clay surfaces: things rise into
+ * place, press in when clicked, and lift when hovered. The reduced-motion rule
+ * above collapses all of it.
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/** Page content easing in — the landing hero and every auth screen. */
+@utility animate-rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/** A button or link that sinks slightly when pressed. */
+@utility press {
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  &:hover {
+    transform: translateY(-1px);
+  }
+  &:active {
+    transform: translateY(1px) scale(0.97);
+    box-shadow: inset 3px 3px 7px var(--shd), inset -3px -3px 7px var(--shl);
+  }
+}
+
+/** Promise cards on the landing page lift towards the light on hover. */
+@utility promise-card {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 12px 12px 28px var(--shd3), -12px -12px 28px var(--shl3);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Discover page
+ * ------------------------------------------------------------------------- */
+
+/** Category and service cards: a small lift and a deeper shadow on hover. */
+@utility discover-card {
+  transition: transform 0.3s ease-out, box-shadow 0.3s ease-out, filter 0.3s ease-out;
+  &:hover {
+    transform: translateY(-3px) scale(1.02);
+    filter: brightness(1.02);
+    box-shadow: 10px 10px 24px var(--shd3), -10px -10px 24px var(--shl3);
+  }
+}
+
+@utility service-card {
+  transition: transform 0.3s ease-out, box-shadow 0.3s ease-out, border-color 0.3s ease-out;
+  &:hover {
+    transform: scale(1.02);
+    box-shadow: 6px 6px 14px var(--shd2), -6px -6px 14px var(--shl2);
+  }
+}
+
+/** Discover header: a soft cream-to-lavender wash over the clay surface. */
+@utility discover-hero {
+  background: linear-gradient(120deg, #f3ece3 0%, #efe9e2 45%, #e9e3ee 100%);
+}
+
+/** Provider-count badges breathe gently so the counts catch the eye. */
+@keyframes soft-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+@utility animate-soft-pulse {
+  animation: soft-pulse 2.4s ease-in-out infinite;
+}
+
+/** Loading placeholders: a highlight sweeping across the clay. */
+@keyframes shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+@utility skeleton {
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%) var(--sf);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(-8deg) scale(1.08); }
+  60% { transform: rotate(6deg) scale(1.08); }
+}
+
+/* The category emoji gives a little wiggle when its card is hovered. */
+.group:hover .discover-emoji {
+  animation: wiggle 0.5s ease-out;
+}
+
+@keyframes ripple {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0.45; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+.ripple {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 9999px;
+  background: currentColor;
+  pointer-events: none;
+  animation: ripple 0.45s ease-out forwards;
+}
+
+@keyframes check-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.check-pop {
+  display: inline-block;
+  animation: check-pop 0.3s ease-out;
+}
